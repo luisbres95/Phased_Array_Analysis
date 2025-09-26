@@ -1,0 +1,50 @@
+clc; clear; clear all.;
+
+% === Constants and Substrate ===
+freq = 8.13e9;           % Center frequency (Hz)
+h = 0.8e-3;              % Substrate height
+er = 4.3;                % Dielectric constant
+d = dielectric('FR4');
+d.EpsilonR = er;
+% d.LossTangent=0.025;
+% === Patch Dimensions ===
+L = 8.05e-3;
+W = 11.685586090982e-3;
+Lg = L + 10*h;
+Wg = W + 10*h;
+% === Frequency Sweep ===
+freq_range = linspace(7.5e9, 9e9, 20);
+% Create patch antenna with given feed offset
+patchAnt = patchMicrostrip("Height", h, ...
+                               "Length", L, ...
+                               "Width", W, ...
+                               "GroundPlaneLength", Lg, ...
+                               "GroundPlaneWidth", Wg, ...
+                               "Substrate", d, ...
+                               "FeedOffset", [-0.637*L/2,0]);
+%% S-parameters
+s=sparameters(patchAnt,freq_range,50);
+figure('Name','S-Parameters')
+rfplot(s)
+%% Frequency sweep of main lobe magnitude of beam pattern
+
+figure('Name','Freq ML sweep')
+pattern(patchAnt, freq_range, 0, 90,CoordinateSystem="rectangular");
+%% Impedance
+figure('Name','Impedance');
+impedance(patchAnt, linspace(7e9, 9e9, 50));  % Frequency sweep
+title('Input Impedance vs Frequency');
+%% Visualize antenna
+figure('Name','Antenna Display');
+show(patchAnt);
+title('Patch Antenna Geometry');
+%% ==== Plot 3D Radiation Pattern at Resonant Frequency ====
+dAz=1; %azimuith array step
+dEl=0.5; %elevation array step
+Az=-180:dAz:180; %azimuth array
+El=-90:dEl:90; %elevation array
+% % Compute radiation pattern
+[pat, az, el] = pattern(patchAnt, freq, Az, El);
+
+figure('Name','Beam Pattern')
+pattern(patchAnt, freq, Az, El);

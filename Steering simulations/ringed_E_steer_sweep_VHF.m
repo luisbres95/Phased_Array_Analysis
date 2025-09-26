@@ -1,0 +1,101 @@
+%Main Lobe and SideLobe Iteration
+clear; clear all.; clc;
+addpath '/Users/luisbres/Desktop/GroundStation Research/Phased Array Research'
+%General Parameters
+theta = linspace(-90, 90, 361); % Elevation angles from 0 to 180 degrees
+phi = linspace(-180, 180, 361); % Azimuth angles from 0 to 360 degrees
+dAz=1;
+dEl=0.5;
+Az=-180:dAz:180;
+El=-90:dEl:90;
+fcVHF=145e6;
+c = physconst ('LightSpeed');
+k_V=2*pi*fcVHF/c;
+
+load Ant_VHF.mat AntVHF
+
+% Two ring configuration
+load Ringed_coords.mat
+
+
+%Array Factor and properties for 20 element array
+
+Az_Mech=0; %Mechanical Azimuthal Steering
+El_Mech=90;  %Mechanical Elevation Steering
+Az_Elec=0; %Electronic Azimuthal Steering
+Az_st_ind=find(Az==Az_Elec);
+%
+ax = rotz(Az_Mech)*roty(90-El_Mech);
+NewAntVHF = rotpat(AntVHF,Az,El,ax);
+NewAntVHF_l = 10.^(NewAntVHF/10);
+%Quantities to iterize
+%%%
+El_Elec=zeros(1,90);
+AF20=zeros(length(phi),length(theta));
+pat20=AF20;
+V20=pat20;
+SideLobe20=zeros(90,length(Az));
+MainLobe20=SideLobe20;
+ML_series=zeros(1,90);
+SL_series=zeros(1,90);
+ind20=SideLobe20;
+bw20=ind20;
+skyG=zeros(1,90);
+Omegahp=skyG;
+SLmax=skyG;
+FWHM=zeros(90,length(Az));
+Fmean=skyG;
+MLC_avg_dB=skyG;
+for i=1:91
+    El_Elec(i)=91-i;  %Electronic Elevation Steering
+    AF20(:,:,i)=arrayFm(k_V,x20,y20,z20,phi,theta,Az_Elec,El_Elec(i)); %array factor calculation
+    pat20(:,:,i)= AF20(:,:,i).*NewAntVHF_l;
+    V20(:,:,i)=10*log10(pat20(:,:,i));
+    
+    MLS_data= MSL_extractor(V20(:,:,i),Az_Elec,El_Elec(i),Az,El,y20);
+    SLhp_data = SLhalfpower(V20(:,:,i), Az, Az_Elec, El, El_Elec(i), y20);
+
+    MainLobe20(i, :) = MLS_data.MainLobe;
+    SideLobe20(i, :) = MLS_data.SideLobe;
+    ind20(i, :) = MLS_data.ind;
+    bw20(i, :) = MLS_data.bw;
+    FWHM(i, :) = MLS_data.FWHM;
+    skyG(i) = MLS_data.skyG;
+    Omegahp(i)=SLhp_data.Omega_sidelobe;
+    MLC_avg_dB(i)=SLhp_data.MLC_avg_dB;
+    ML_series(i)=MainLobe20(i,Az_st_ind);
+    SL_series(i)=10*log10(mean(10.^(SideLobe20(i,:)/10)));
+    
+    SLmax(i)=max(SideLobe20(i,:));
+    Fmean(i)=mean(FWHM(i,:));
+    
+    i=i+1
+end
+
+[SL_deg_ints,SL_amp_ints] = MLSLinter(ML_series,SL_series);
+[SLm_deg_ints,SLm_amp_ints] = MLSLinter(ML_series,SLmax);
+[SkyG_deg_ints,SkyG_amp_ints] = MLSLinter(ML_series,skyG);
+figure(1)
+plot(1:91, ML_series,'-','Color', 'r', 'LineWidth', 2)
+hold on
+plot(1:91, SL_series,'-','Color', 'b', 'LineWidth', 2)
+plot(1:91, MLC_avg_dB,'-','Color', 'm', 'LineWidth', 2)
+plot(1:91, SLmax, '-', 'Color', [0.5, 0, 0.5], 'LineWidth', 2) 
+plot(1:91, Fmean, '-', 'Color', 'g', 'LineWidth', 2)
+plot(1:91, Omegahp, '-', 'Color', 'c', 'LineWidth', 2)
+xlabel('Elevation Steering Angle [\circ]', 'FontSize', 15)
+ylabel('Amplitude', 'FontSize', 15)
+ylim([-15 max(Fmean)])
+xlim([1 90])
+xticks([0 10 20 30 40 50 60 70 80 90])
+xticklabels({'90', '80', '70', '60', '50', '40', '30', '20', '10', '0'})
+legend({'ML [dBi]',...
+    ['\langleSL(\phi)\rangle [dBi] | \cap: ',num2str(SL_deg_ints),'\circ, ',num2str(SL_amp_ints,3),' dBi | \Delta\theta=',num2str(2*(90-SL_deg_ints)),'\circ'],...
+    ['\langleBP(\theta,\phi)\rangle [dBi] | \cap: ',num2str(SkyG_deg_ints),'\circ, ',num2str(SkyG_amp_ints,3),' dBi | \Delta\theta=',num2str(2*(90-SkyG_deg_ints)),'\circ'],...
+    ['SL_{max} [dBi] | \cap: ',num2str(SLm_deg_ints),'\circ, ',num2str(SLm_amp_ints,3),' dBi | \Delta\theta=',num2str(2*(90-SLm_deg_ints)),'\circ'],...
+    'BW_{HP} [\circ]', '\Omega_{SL>HP} [sr]'}, ...
+    "Location", "southwest", "FontSize", 10)
+grid on
+hold off
+
+save('Ringed_Es_V.mat',"ML_series","SL_series","MLC_avg_dB","SLmax","Fmean","Omegahp")

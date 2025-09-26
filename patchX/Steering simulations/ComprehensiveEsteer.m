@@ -1,0 +1,217 @@
+clear; clear all.; clc;
+addpath '/Users/luisbres/Desktop/GroundStation Research/Phased Array Research'
+
+
+
+%Uniform Distribution
+data_Uni_U=load("Uni_Es_X.mat");
+
+
+%Linear Distribution
+data_Linear_U=load("Lin_Es_X.mat");
+
+
+%Cross-Linear Distribution
+data_CrossLinear_U=load("CrossLin_Es_X.mat");
+
+
+%Y-shaped Distribution
+data_Yshaped_U=load("Yshaped_Es_X.mat");
+
+
+%Ringed Distribution
+data_Ringed_U=load("Ringed_Es_X.mat");
+
+%Random Distributioin
+data_Rand_U=load("Rand_Es_X.mat");
+
+
+MLhpU = 10 * log10(10.^((data_Rand_U.ML_series)/10) / 2);
+
+
+load ColorLayouts.mat
+%%
+
+%UHF Average Side Lobe Comparison
+figure('Name', 'Mean Side Lobe UHF');
+
+plot(1:length(data_Rand_U.ML_series),data_Rand_U.ML_series,'-*r', 'LineWidth', 2,'MarkerIndices',1:3:length(MLhpU))
+hold on
+plot(1:length(data_Rand_U.ML_series),MLhpU,'-.r', 'LineWidth', 2)
+SLUrand=plot(1:length(data_Rand_U.ML_series),data_Rand_U.SL_series, 'LineWidth', 2);
+SLUuni=plot(1:length(data_Rand_U.ML_series),data_Uni_U.SL_series, 'LineWidth', 2);
+SLUlin=plot(1:length(data_Rand_U.ML_series),data_Linear_U.SL_series, 'LineWidth', 2);
+SLUclin=plot(1:length(data_Rand_U.ML_series),data_CrossLinear_U.SL_series, 'LineWidth', 2);
+SLUYs=plot(1:length(data_Rand_U.ML_series),data_Yshaped_U.SL_series, 'LineWidth', 2);
+SLUring=plot(1:length(data_Rand_U.ML_series),data_Ringed_U.SL_series, 'LineWidth', 2);
+grid
+ylim([0 27])
+xlabel('Elevation Steering Angle [\circ]', 'FontSize', 15)
+ylabel('Amplitude [dBi]', 'FontSize', 15)
+title('Electronic Steering PatchX Distributions: Mean Side Lobe')
+xlim([1 90])
+xticks([0 10 20 30 40 50 60 70 80 90])
+xticklabels({'90', '80', '70', '60', '50', '40', '30', '20', '10', '0'})
+legend('ML','ML_{HP}',...
+    '\langleSL(\phi)\rangle: Random',...
+    '\langleSL(\phi)\rangle: Uniform',...
+    '\langleSL(\phi)\rangle: Linear',...
+    '\langleSL(\phi)\rangle: Crosslinear',...
+    '\langleSL(\phi)\rangle: Yshaped',...
+    '\langleSL(\phi)\rangle: Ringed',...
+    "FontSize", 10, "NumColumns", 2,"Location", "southwest")
+
+
+
+
+
+%%
+% UHF Max Side Lobe Comparison
+figure('Name', 'Max Side Lobe UHF');
+
+% Main Lobe (highlighted)
+plot(1:length(data_Rand_U.ML_series), data_Rand_U.ML_series, '-*r', ...
+    'LineWidth', 2, 'MarkerIndices', 1:3:length(MLhpU))
+hold on
+
+% Half Power Main Lobe (highlighted)
+plot(1:length(data_Rand_U.ML_series), MLhpU, '-.r', 'LineWidth', 2)
+
+% SLmax: Random (highlighted)
+plot(1:length(data_Rand_U.ML_series), data_Rand_U.SLmax, 'LineWidth', 2)
+
+% SLmax: Uniform (faded gray-blue)
+plot(1:length(data_Rand_U.ML_series), data_Uni_U.SLmax, 'LineWidth', 2)
+
+% SLmax: Linear (faded red-brown)
+plot(1:length(data_Rand_U.ML_series), data_Linear_U.SLmax, 'LineWidth', 2)
+
+% SLmax: Crosslinear (faded gray)
+plot(1:length(data_Rand_U.ML_series), data_CrossLinear_U.SLmax, 'LineWidth', 2)
+
+% SLmax: Yshaped (faded yellow-green)
+plot(1:length(data_Rand_U.ML_series), data_Yshaped_U.SLmax, 'LineWidth', 2)
+
+% SLmax: Ringed (highlighted purple)
+plot(1:length(data_Rand_U.ML_series), data_Ringed_U.SLmax, 'LineWidth', 2)
+
+% Formatting
+grid on
+ylim([0 27])
+xlabel('Elevation Steering Angle [\circ]', 'FontSize', 15)
+ylabel('Amplitude [dBi]', 'FontSize', 15)
+xlim([1 90])
+title('Electronic Steering PatchX Distributions: Maximum Side Lobe')
+xticks([0 10 20 30 40 50 60 70 80 90])
+xticklabels({'90', '80', '70', '60', '50', '40', '30', '20', '10', '0'})
+legend('ML', 'ML_{HP}', ...
+    'SL_{max}: Random', ...
+    'SL_{max}: Uniform', ...
+    'SL_{max}: Linear', ...
+    'SL_{max}: Crosslinear', ...
+    'SL_{max}: Yshaped', ...
+    'SL_{max}: Ringed', ...
+    "FontSize", 10, "NumColumns", 2, "Location", "southwest")
+
+
+%%
+%UHF Average BP comparison
+figure('Name', 'Mean Beam Pattern UHF');
+plot(1:length(data_Rand_U.ML_series),data_Rand_U.ML_series,'-*r', 'LineWidth', 2,'MarkerIndices',1:3:length(MLhpU))
+hold on
+plot(1:length(data_Rand_U.ML_series),MLhpU,'-.r', 'LineWidth', 2)
+plot(1:length(data_Rand_U.ML_series),data_Rand_U.MLC_avg_dB, 'LineWidth', 2,'Color',RandColor);
+plot(1:length(data_Rand_U.ML_series),data_Uni_U.MLC_avg_dB, 'LineWidth', 2,'Color',UniColor);
+plot(1:length(data_Rand_U.ML_series),data_Linear_U.MLC_avg_dB, 'LineWidth', 2,'Color',LinColor);
+plot(1:length(data_Rand_U.ML_series),data_CrossLinear_U.MLC_avg_dB, 'LineWidth', 2,'Color',ClinColor);
+plot(1:length(data_Rand_U.ML_series),data_Yshaped_U.MLC_avg_dB, 'LineWidth', 2,'Color',YsColor);
+plot(1:length(data_Rand_U.ML_series),data_Ringed_U.MLC_avg_dB, 'LineWidth', 2,'Color',RingedColor);
+grid
+ylim([-5 24])
+xlabel('Elevation Steering Angle [\circ]', 'FontSize', 15)
+% title('Electronic Steering UHF Distributions: Mean Beam Pattern')
+ylabel('Amplitude [dBi]', 'FontSize', 15)
+xlim([1 90])
+xticks([0 10 20 30 40 50 60 70 80 90])
+xticklabels({'90', '80', '70', '60', '50', '40', '30', '20', '10', '0'})
+legend({'ML', 'ML_{HP}', ...
+    'MLC ratio: Random','MLC ratio: Uniform',...
+    'MLC ratio: Linear',...
+    'MLC ratio: Crosslinear','MLC ratio: Yshaped',...
+    'MLC ratio: Ringed'}, "FontSize", 10, "NumColumns", 2,"Location", "southwest")
+
+
+
+
+%%
+%UHF Half-power Beamwidth Comparison
+% "RandColor","UniColor","LinColor","ClinColor","YsColor","RingedColor"
+figure('Name', 'Half-Power Beamwidth UHF');
+% subplot(2,1,1)
+plot(1:length(data_Rand_U.ML_series),data_Rand_U.Fmean, 'LineWidth', 2,'Color',RandColor)
+hold on
+plot(1:length(data_Rand_U.ML_series),data_Uni_U.Fmean, 'LineWidth', 2,'Color',UniColor)
+plot(1:length(data_Rand_U.ML_series),data_Linear_U.Fmean, 'LineWidth', 2,'Color',LinColor)
+plot(1:length(data_Rand_U.ML_series),data_CrossLinear_U.Fmean, 'LineWidth', 2,'Color',ClinColor)
+plot(1:length(data_Rand_U.ML_series),data_Yshaped_U.Fmean, 'LineWidth', 2,'Color',YsColor)
+plot(1:length(data_Rand_U.ML_series),data_Ringed_U.Fmean, 'LineWidth', 2,'Color',RingedColor)
+grid
+ylim([0 22.5])
+xlabel('Elevation Steering Angle [\circ]', 'FontSize', 15)
+% title('Electronic Steering UHF Distributions: Half-power Beamwidth')
+ylabel('Amplitude [\circ]', 'FontSize', 15)
+xlim([1 90])
+xticks([0 10 20 30 40 50 60 70 80 90])
+xticklabels({'90', '80', '70', '60', '50', '40', '30', '20', '10', '0'})
+legend('BW_{HP}: Random',...
+    'BW_{HP}: Uniform',...
+    'BW_{HP}: Linear',...
+    'BW_{HP}: Crosslinear',...
+    'BW_{HP}: Yshaped',...
+    'BW_{HP}: Ringed', "FontSize", 10, "NumColumns", 2,'Location','northwest')
+
+
+%%
+figure('Name', 'Omega UHF');
+% subplot(2,1,1)
+% Random
+plot(1:length(data_Rand_U.ML_series), data_Rand_U.Omegahp, 'LineWidth', 2,'Color',RandColor)
+hold on
+% Uniform – faded
+plot(1:length(data_Rand_U.ML_series), data_Uni_U.Omegahp, 'LineWidth',2,'Color',UniColor)
+
+% Linear – faded
+plot(1:length(data_Rand_U.ML_series), data_Linear_U.Omegahp, 'LineWidth',2,'Color',LinColor)
+
+% Crosslinear – faded
+plot(1:length(data_Rand_U.ML_series), data_CrossLinear_U.Omegahp, 'LineWidth',2,'Color',ClinColor)
+
+% Yshaped – faded
+plot(1:length(data_Rand_U.ML_series), data_Yshaped_U.Omegahp, 'LineWidth',2,'Color',YsColor)
+
+% Ringed – highlight
+plot(1:length(data_Rand_U.ML_series), data_Ringed_U.Omegahp, 'LineWidth', 2,'Color',RingedColor)
+
+
+FullSphere=4*pi;
+% Plot settings
+grid on
+ylim([0 10])
+xlabel('Elevation Steering Angle [\circ]', 'FontSize', 15)
+ylabel('Amplitude [\circ]', 'FontSize', 15)
+
+xlim([1 90])
+% title('Electronic Steering UHF Distributions: Contamination Sources')
+xticks([0 10 20 30 40 50 60 70 80 90])
+xticklabels({'90', '80', '70', '60', '50', '40', '30', '20', '10', '0'})
+ 
+legend('\Omega_{SL>HP}: Random', ...
+    '\Omega_{SL>HP}: Uniform', ...
+    '\Omega_{SL>HP}: Linear', ...
+    '\Omega_{SL>HP}: Crosslinear', ...
+    '\Omega_{SL>HP}: Yshaped', ...
+    '\Omega_{SL>HP}: Ringed', ...
+    'FontSize', 10, 'NumColumns', 2,'Location','northwest')
+
+
+
